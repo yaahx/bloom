@@ -10,8 +10,8 @@ interface WhatsAppWidgetProps {
 }
 
 export default function WhatsAppWidget({
-  phoneNumber = "+254716836551",
-  defaultMessage = "Hello BloomShop! I am interested in your products and would like to ask a question.",
+  phoneNumber = "+254723248077",
+  defaultMessage = "Hello DENIM HUB! I am interested in your products and would like to ask a question.",
 }: WhatsAppWidgetProps) {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);

@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   keywords: [
-    "BloomShop",
+    "DENIM HUB",
     "streetwear Kenya",
     "sneakers Thika",
     "shoes Kenya",
@@ -152,7 +152,7 @@ export default function RootLayout({
           <Header />
           <main className="flex-grow">{children}</main>
           <Footer />
-          <WhatsAppWidget phoneNumber="+254716836551" />
+          <WhatsAppWidget phoneNumber="+254723248077" />
         </CartProvider>
       </body>
     </html>

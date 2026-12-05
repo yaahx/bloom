@@ -30,7 +30,7 @@ export default async function HomePage() {
   const itemListJsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "BloomShop Featured Collections",
+    name: "DENIM HUB Featured Collections",
     numberOfItems: products.length,
     itemListElement: products.slice(0, 20).map((product, index) => ({
       "@type": "ListItem",

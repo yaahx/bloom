@@ -127,7 +127,7 @@ export default function HomeClient({
             <div className="rounded-2xl border border-border/80 bg-card overflow-hidden shadow-sm hover:shadow-md transition-shadow">
               <div className="p-4 sm:p-5 border-b border-border/60 bg-card">
                 <h1 className="font-bold text-base sm:text-lg text-foreground tracking-tight">
-                  Bloom shop
+                  DENIM HUB
                 </h1>
                 <p className="text-muted-foreground flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-1">
                   <span className="text-xs">Uhuru Street, Thika Town, Kenya</span>
@@ -141,7 +141,7 @@ export default function HomeClient({
 
               <div className="relative w-full h-[220px] sm:h-[280px] bg-muted/40">
                 <iframe
-                  title="Bloom shop Thika Location"
+                  title="DENIM HUB Thika Location"
                   src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.1554562217684!2d37.0693343!3d-1.0332801!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x182f4e8574d53cb1%3A0x6e9f196be1492ba2!2sThika%2C%20Kenya!5e0!3m2!1sen!2ske!4v1710000000000!5m2!1sen!2ske"
                   width="100%"
                   height="100%"

@@ -10,14 +10,14 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "Contact Us — BloomShop",
+  title: "Contact Us — DENIM HUB",
   description:
-    "Get in touch with BloomShop. Reach us directly via WhatsApp, phone, or email, or visit our physical store on Uhuru Street, Thika Town, Kenya.",
+    "Get in touch with DENIM HUB. Reach us directly via WhatsApp, phone, or email, or visit our physical store on Uhuru Street, Thika Town, Kenya.",
 };
 
 export default function ContactPage() {
-  const whatsappUrl = `https://wa.me/254716836551?text=${encodeURIComponent(
-    "Hello BloomShop! I'd like to ask a question about your products and orders."
+  const whatsappUrl = `https://wa.me/254723248077?text=${encodeURIComponent(
+    "Hello DENIM HUB! I'd like to ask a question about your products and orders."
   )}`;
 
   const contactChannels = [
@@ -25,7 +25,7 @@ export default function ContactPage() {
       icon: MessageCircle,
       title: "WhatsApp",
       description: "Chat with us for sizing, stock checks, and instant orders.",
-      value: "+254 716 836 551",
+      value: "+254 723248077",
       href: whatsappUrl,
       external: true,
       iconColor: "text-[#25D366]",
@@ -34,8 +34,8 @@ export default function ContactPage() {
       icon: Phone,
       title: "Phone",
       description: "Call our support line directly during store hours.",
-      value: "+254 716 836 551",
-      href: "tel:+254716836551",
+      value: "+254 723248077",
+      href: "tel:+254723248077",
       external: false,
       iconColor: "text-foreground",
     },
@@ -43,8 +43,8 @@ export default function ContactPage() {
       icon: Mail,
       title: "Email",
       description: "For order inquiries, feedback, and general support.",
-      value: "hello@bloomshop.com",
-      href: "mailto:hello@bloomshop.com",
+      value: "hello@denimhub.com",
+      href: "mailto:hello@denimhub.com",
       external: false,
       iconColor: "text-foreground",
     },

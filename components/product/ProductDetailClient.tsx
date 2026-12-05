@@ -150,8 +150,8 @@ export default function ProductDetailClient({
       setQuantity((prev) => prev - 1);
   };
 
-  const whatsappInquiryUrl = `https://wa.me/254716836551?text=${encodeURIComponent(
-    `Hello BloomShop! I am interested in ordering "${product.name}" (${formatKES(
+  const whatsappInquiryUrl = `https://wa.me/254723248077?text=${encodeURIComponent(
+    `Hello DENIM HUB! I am interested in ordering "${product.name}" (${formatKES(
       product.price
     )}). Do you have it in stock?`
   )}`;
@@ -168,7 +168,7 @@ export default function ProductDetailClient({
               <div className="group/carousel relative aspect-square sm:aspect-[4/5] rounded-2xl overflow-hidden bg-muted/40 border border-border shadow-md">
                 <Image
                   src={productImages[currentImageIndex] || product.image}
-                  alt={`${product.name} — ${product.category} (${currentImageIndex + 1}) | BloomShop`}
+                  alt={`${product.name} — ${product.category} (${currentImageIndex + 1}) | DENIM HUB`}
                   fill
                   priority
                   sizes="(max-width: 768px) 100vw, 550px"

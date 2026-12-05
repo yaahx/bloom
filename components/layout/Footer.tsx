@@ -37,6 +37,8 @@ export default function Footer() {
       title: "Customer Service",
       links: [
         { href: "/contact", label: "Contact Us" },
+        { href: "/terms", label: "Terms & Conditions" },
+        { href: "/privacy", label: "Privacy Policy" },
       ],
     },
   ];
@@ -59,20 +61,20 @@ export default function Footer() {
               href="/"
               className="text-xl font-black tracking-tight text-foreground"
             >
-              BLOOM<span className="text-primary">SHOP</span>
+              DENIM <span className="text-primary">HUB</span>
             </Link>
             <p className="text-xs text-muted-foreground leading-relaxed">
               Curated everyday streetwear, footwear, and lifestyle goods designed with premium comfort in mind.
             </p>
             <div className="flex items-center gap-2 pt-1">
               <a
-                href="https://wa.me/254716836551"
+                href="https://wa.me/254723248077"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366]/20 transition-colors text-xs font-semibold"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
-                <span>WhatsApp: +254 716 836 551</span>
+                <span>WhatsApp: +254 723248077</span>
               </a>
             </div>
           </div>
@@ -101,7 +103,7 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="py-6 border-t border-border/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <p>© {new Date().getFullYear()} BloomShop. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} DENIM HUB. All rights reserved.</p>
 
           <div className="flex items-center space-x-3">
             {socialLinks.map(({ href, icon: Icon, label }) => (

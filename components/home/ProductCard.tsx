@@ -108,7 +108,7 @@ export default function ProductCard({ product, className }: ProductCardProps) {
           {!imageError ? (
             <Image
               src={product.image}
-              alt={`${product.name} — ${product.category || "Streetwear"} | BloomShop`}
+              alt={`${product.name} — ${product.category || "Streetwear"} | DENIM HUB`}
               width={350}
               height={430}
               sizes="(max-width: 640px) 190px, (max-width: 1024px) 240px, 280px"

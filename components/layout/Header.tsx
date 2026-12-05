@@ -223,9 +223,9 @@ export default function Header() {
                 <Link
                   className="text-xl sm:text-2xl font-black tracking-tight text-foreground hover:opacity-90 transition-opacity"
                   href="/"
-                  aria-label="BloomShop Home"
+                  aria-label="DENIM HUB Home"
                 >
-                  BLOOM<span className="text-primary">SHOP</span>
+                  DENIM <span className="text-primary">HUB</span>
                 </Link>
               )}
 

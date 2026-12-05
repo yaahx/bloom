@@ -5,13 +5,13 @@ export function getSiteUrl(): string {
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
       : "") ||
     (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "") ||
-    "https://bloomshop.co.ke";
+    "https://denimhub.co.ke";
 
   return raw.replace(/\/+$/, "");
 }
 
-export const SITE_NAME = "BloomShop";
+export const SITE_NAME = "DENIM HUB";
 export const SITE_DESCRIPTION =
-  "Shop premium streetwear, sneakers, heavyweight t-shirts, fleece hoodies, and everyday accessories at BloomShop in Thika, Kenya. Fast countrywide delivery and instant WhatsApp support.";
-export const STORE_PHONE = "+254716836551";
-export const STORE_EMAIL = "hello@bloomshop.com";
+  "Shop premium streetwear, sneakers, heavyweight t-shirts, fleece hoodies, and everyday accessories at DENIM HUB in Thika, Kenya. Fast countrywide delivery and instant WhatsApp support.";
+export const STORE_PHONE = "+254723248077";
+export const STORE_EMAIL = "hello@denimhub.com";
