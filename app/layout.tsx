@@ -153,7 +153,7 @@ export default function RootLayout({
           <Header />
           <main className="flex-grow">{children}</main>
           <Footer />
-          <WhatsAppWidget phoneNumber="+254723248077" />
+          <WhatsAppWidget phoneNumber="+254716836551" />
         </CartProvider>
       </body>
     </html>

@@ -16,7 +16,7 @@ export const metadata = {
 };
 
 export default function ContactPage() {
-  const whatsappUrl = `https://wa.me/254723248077?text=${encodeURIComponent(
+  const whatsappUrl = `https://wa.me/254716836551?text=${encodeURIComponent(
     "Hello DENIM HUB! I'd like to ask a question about your products and orders."
   )}`;
 
@@ -25,7 +25,7 @@ export default function ContactPage() {
       icon: MessageCircle,
       title: "WhatsApp",
       description: "Chat with us for sizing, stock checks, and instant orders.",
-      value: "+254 723248077",
+      value: "+254 716836551",
       href: whatsappUrl,
       external: true,
       iconColor: "text-emerald-700",
@@ -34,8 +34,8 @@ export default function ContactPage() {
       icon: Phone,
       title: "Phone",
       description: "Call our support line directly during store hours.",
-      value: "+254 723248077",
-      href: "tel:+254723248077",
+      value: "+254 716836551",
+      href: "tel:+254716836551",
       external: false,
       iconColor: "text-foreground",
     },

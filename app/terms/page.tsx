@@ -22,7 +22,7 @@ const sections = [
   {
     title: "3. Pricing & Payment",
     content:
-      "All prices are listed in Kenyan Shillings (KES) and are subject to change without prior notice. Orders are confirmed once payment details are verified with our team via checkout or our official WhatsApp number (+254 723248077).",
+      "All prices are listed in Kenyan Shillings (KES) and are subject to change without prior notice. Orders are confirmed once payment details are verified with our team via checkout or our official WhatsApp number (+254 716836551).",
   },
   {
     title: "4. Orders & Delivery",
@@ -42,7 +42,7 @@ const sections = [
 ];
 
 export default function TermsPage() {
-  const whatsappUrl = `https://wa.me/254723248077?text=${encodeURIComponent(
+  const whatsappUrl = `https://wa.me/254716836551?text=${encodeURIComponent(
     "Hello DENIM HUB! I have a question regarding your Terms & Conditions."
   )}`;
 
