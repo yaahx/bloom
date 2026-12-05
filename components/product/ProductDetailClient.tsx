@@ -398,7 +398,7 @@ export default function ProductDetailClient({
                 href={whatsappInquiryUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 w-full h-11 rounded-xl bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#25D366] font-semibold text-xs sm:text-sm border border-[#25D366]/30 transition-colors"
+                className="flex items-center justify-center gap-2 w-full h-11 rounded-xl bg-emerald-700/10 hover:bg-emerald-700/15 text-emerald-800 dark:text-emerald-300 font-semibold text-xs sm:text-sm border border-emerald-700/25 transition-colors"
               >
                 <MessageCircle className="h-4 w-4" />
                 <span>Inquire / Order Instantly via WhatsApp</span>

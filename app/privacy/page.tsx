@@ -1,4 +1,4 @@
-import { MessageCircle, ShieldCheck } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -51,10 +51,6 @@ export default function PrivacyPage() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl py-10 sm:py-16">
         {/* Header */}
         <header className="pb-8 sm:pb-10 border-b border-border/60">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary mb-3">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            <span>Privacy</span>
-          </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-foreground tracking-tight">
             Privacy Policy
           </h1>
@@ -102,7 +98,7 @@ export default function PrivacyPage() {
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366]/20 transition-colors text-xs font-semibold self-start sm:self-auto"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-700/10 text-emerald-800 hover:bg-emerald-700/15 dark:text-emerald-300 transition-colors text-xs font-semibold self-start sm:self-auto"
           >
             <MessageCircle className="h-3.5 w-3.5" />
             <span>Questions? Chat on WhatsApp</span>

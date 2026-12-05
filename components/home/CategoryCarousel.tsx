@@ -11,12 +11,14 @@ interface CategoryCarouselProps {
   title: string;
   categoryKey: string;
   products: Product[];
+  priority?: boolean;
 }
 
 export default function CategoryCarousel({
   title,
   categoryKey,
   products,
+  priority = false,
 }: CategoryCarouselProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -104,7 +106,7 @@ export default function CategoryCarousel({
       {/* Product Content: Single static card on mobile/desktop without horizontal scrolling if 1 product; otherwise horizontal carousel */}
       {products.length === 1 ? (
         <div className="w-[190px] sm:w-[220px] md:w-[240px]">
-          <ProductCard product={products[0]} />
+          <ProductCard product={products[0]} priority={priority} />
         </div>
       ) : (
         <div
@@ -113,12 +115,12 @@ export default function CategoryCarousel({
           className="flex gap-4 overflow-x-auto scroll-smooth pb-3 pt-1 -mx-4 px-4 sm:mx-0 sm:px-0 snap-x snap-mandatory scrollbar-none"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
-          {products.map((product) => (
+          {products.map((product, idx) => (
             <div
               key={product.id}
               className="w-[190px] sm:w-[220px] md:w-[240px] shrink-0 snap-start"
             >
-              <ProductCard product={product} />
+              <ProductCard product={product} priority={priority && idx < 2} />
             </div>
           ))}
         </div>

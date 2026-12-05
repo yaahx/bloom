@@ -221,6 +221,7 @@ export default function ShopClient({
             type="text"
             enterKeyHint="search"
             placeholder="Filter by title or keywords..."
+            aria-label="Filter products by title or keywords"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-9 pr-8 h-9 text-xs sm:text-sm rounded-lg"
@@ -228,7 +229,9 @@ export default function ShopClient({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
           {searchQuery && (
             <button
+              type="button"
               onClick={() => setSearchQuery("")}
+              aria-label="Clear search"
               className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
             >
               <X className="h-3 w-3" />
@@ -257,6 +260,7 @@ export default function ShopClient({
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
+              aria-label="Sort products"
               className="h-9 rounded-lg border border-input bg-card px-3 py-1 text-xs sm:text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
             >
               <option value="featured">Featured Collection</option>
@@ -343,6 +347,7 @@ export default function ShopClient({
               min="500"
               max="6000"
               step="100"
+              aria-label="Maximum price filter"
               value={maxPrice}
               onChange={(e) => setMaxPrice(Number(e.target.value))}
               className="w-full accent-primary cursor-pointer h-1.5 bg-muted rounded-lg"
@@ -406,16 +411,20 @@ export default function ShopClient({
           {/* Compact Product Cards Grid */}
           {filteredProducts.length > 0 ? (
             <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-5">
-              {filteredProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
+              {filteredProducts.map((product, index) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  priority={index < 4}
+                />
               ))}
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-16 text-center border border-dashed border-border rounded-2xl p-8">
               <div className="text-4xl mb-3">🔍</div>
-              <h3 className="text-base font-bold text-foreground">
+              <h2 className="text-base font-bold text-foreground">
                 No matching products found
-              </h3>
+              </h2>
               <p className="text-xs text-muted-foreground mt-1 max-w-sm mb-4">
                 {selectedCategory !== "All" && searchQuery.trim() ? (
                   <>

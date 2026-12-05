@@ -12,9 +12,14 @@ import { useState } from "react";
 interface ProductCardProps {
   product: Product;
   className?: string;
+  priority?: boolean;
 }
 
-export default function ProductCard({ product, className }: ProductCardProps) {
+export default function ProductCard({
+  product,
+  className,
+  priority = false,
+}: ProductCardProps) {
   const [imageError, setImageError] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
@@ -78,7 +83,7 @@ export default function ProductCard({ product, className }: ProductCardProps) {
             disabled={isAdding}
             aria-label={`Add ${product.name} to cart`}
             className={cn(
-              "group/btn absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 shadow-xs hover:scale-110 active:scale-95",
+              "group/btn absolute top-2.5 right-2.5 z-10 w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 shadow-xs hover:scale-110 active:scale-95",
               justAdded
                 ? "bg-emerald-600 text-white"
                 : "bg-background/90 backdrop-blur-md text-foreground hover:bg-primary hover:text-primary-foreground"
@@ -111,6 +116,7 @@ export default function ProductCard({ product, className }: ProductCardProps) {
               alt={`${product.name} — ${product.category || "Streetwear"} | DENIM HUB`}
               width={350}
               height={430}
+              priority={priority}
               sizes="(max-width: 640px) 190px, (max-width: 1024px) 240px, 280px"
               className={cn(
                 "w-full h-full object-cover transition-transform duration-500 group-hover:scale-105",

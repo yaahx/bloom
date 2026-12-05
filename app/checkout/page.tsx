@@ -164,7 +164,7 @@ export default function CheckoutPage() {
               href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20ba59] text-white font-semibold text-sm px-6 h-11 rounded-xl shadow-md transition-colors"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#15803d] hover:bg-[#166534] text-white font-semibold text-sm px-6 h-11 rounded-xl shadow-md transition-colors"
             >
               <MessageCircle className="h-4 w-4" />
               <span>Confirm & Track on WhatsApp</span>

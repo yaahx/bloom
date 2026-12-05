@@ -8,7 +8,7 @@ import {
   PRODUCTS_UPDATED_EVENT,
 } from "@/lib/products";
 import { Product } from "@/types/product";
-import { Clock } from "lucide-react";
+import { Clock, ExternalLink, MapPin } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
@@ -23,6 +23,7 @@ export default function HomeClient({
 }: HomeClientProps) {
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [categories, setCategories] = useState<string[]>(initialCategories);
+  const [showInteractiveMap, setShowInteractiveMap] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -140,17 +141,52 @@ export default function HomeClient({
               </div>
 
               <div className="relative w-full h-[220px] sm:h-[280px] bg-muted/40">
-                <iframe
-                  title="DENIM HUB Thika Location"
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.1554562217684!2d37.0693343!3d-1.0332801!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x182f4e8574d53cb1%3A0x6e9f196be1492ba2!2sThika%2C%20Kenya!5e0!3m2!1sen!2ske!4v1710000000000!5m2!1sen!2ske"
-                  width="100%"
-                  height="100%"
-                  style={{ border: 0 }}
-                  allowFullScreen={false}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  className="w-full h-full opacity-90 hover:opacity-100 transition-opacity"
-                />
+                {showInteractiveMap ? (
+                  <iframe
+                    title="DENIM HUB Thika Location"
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.1554562217684!2d37.0693343!3d-1.0332801!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x182f4e8574d53cb1%3A0x6e9f196be1492ba2!2sThika%2C%20Kenya!5e0!3m2!1sen!2ske!4v1710000000000!5m2!1sen!2ske"
+                    width="100%"
+                    height="100%"
+                    style={{ border: 0 }}
+                    allowFullScreen={false}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    className="w-full h-full"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-3 px-4 text-center bg-gradient-to-br from-muted/60 via-background to-muted/40">
+                    <div className="w-11 h-11 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+                      <MapPin className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">
+                        Uhuru Street, Thika Town
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Tap below to load the interactive map or open directions
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setShowInteractiveMap(true)}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-foreground text-background text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+                      >
+                        <MapPin className="h-3.5 w-3.5" />
+                        <span>Show Interactive Map</span>
+                      </button>
+                      <a
+                        href="https://maps.google.com/?q=Uhuru+Street+Thika+Kenya"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-border bg-card text-foreground text-xs font-semibold hover:bg-muted transition-colors"
+                      >
+                        <span>Open in Google Maps</span>
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -159,12 +195,13 @@ export default function HomeClient({
 
       {/* Main Catalog Carousels Container */}
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-10">
-        {activeCategories.map((cat) => (
+        {activeCategories.map((cat, index) => (
           <CategoryCarousel
             key={cat.name}
             title={cat.name}
             categoryKey={cat.name}
             products={cat.products}
+            priority={index === 0}
           />
         ))}
       </div>

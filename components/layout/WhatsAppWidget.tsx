@@ -40,7 +40,7 @@ export default function WhatsAppWidget({
             <X className="h-3.5 w-3.5" />
           </button>
           <div className="flex items-start gap-2.5 pr-4">
-            <MessageCircle className="h-4 w-4 text-[#25D366] shrink-0 mt-0.5" />
+            <MessageCircle className="h-4 w-4 text-emerald-700 shrink-0 mt-0.5" />
             <div>
               <p className="text-xs font-semibold text-foreground">Need help or want to order?</p>
               <p className="text-[11px] text-muted-foreground mt-0.5">
@@ -52,7 +52,7 @@ export default function WhatsAppWidget({
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-2.5 flex items-center justify-center gap-1.5 w-full bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-semibold py-1.5 px-3 rounded-lg shadow-sm transition-colors"
+            className="mt-2.5 flex items-center justify-center gap-1.5 w-full bg-[#15803d] hover:bg-[#166534] text-white text-xs font-semibold py-2 px-3 rounded-lg shadow-sm transition-colors"
           >
             <MessageCircle className="h-3.5 w-3.5" />
             <span>Open WhatsApp Chat</span>
@@ -66,7 +66,7 @@ export default function WhatsAppWidget({
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
-        className="relative flex items-center justify-center w-14 h-14 rounded-full bg-[#25D366] text-white shadow-md hover:bg-[#20ba59] hover:shadow-lg transition-all duration-200"
+        className="relative flex items-center justify-center w-14 h-14 rounded-full bg-[#15803d] text-white shadow-md hover:bg-[#166534] hover:shadow-lg transition-all duration-200"
       >
         {/* WhatsApp Official SVG Icon */}
         <svg

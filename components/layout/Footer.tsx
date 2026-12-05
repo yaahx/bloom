@@ -71,7 +71,7 @@ export default function Footer() {
                 href="https://wa.me/254723248077"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366]/20 transition-colors text-xs font-semibold"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700/10 text-emerald-800 hover:bg-emerald-700/15 dark:text-emerald-300 transition-colors text-xs font-semibold"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
                 <span>WhatsApp: +254 723248077</span>
@@ -82,9 +82,9 @@ export default function Footer() {
           {/* Section columns */}
           {footerSections.map((section) => (
             <div key={section.title} className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-foreground">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">
                 {section.title}
-              </h4>
+              </h2>
               <ul className="space-y-2">
                 {section.links.map((link) => (
                   <li key={link.label}>
@@ -112,7 +112,7 @@ export default function Footer() {
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-1.5 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                className="p-2.5 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
                 aria-label={label}
               >
                 <Icon className="h-4 w-4" />

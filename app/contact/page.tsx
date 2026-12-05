@@ -28,7 +28,7 @@ export default function ContactPage() {
       value: "+254 723248077",
       href: whatsappUrl,
       external: true,
-      iconColor: "text-[#25D366]",
+      iconColor: "text-emerald-700",
     },
     {
       icon: Phone,
