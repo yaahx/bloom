@@ -89,13 +89,13 @@ export default function Footer() {
             </p>
             <div className="flex items-center gap-2 pt-1">
               <a
-                href="https://wa.me/254716836551"
+                href="https://wa.me/254723248077"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-700/10 text-emerald-800 hover:bg-emerald-700/15 dark:text-emerald-300 transition-colors text-xs font-semibold"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
-                <span>WhatsApp: +254 716836551</span>
+                <span>WhatsApp: +254 723248077</span>
               </a>
             </div>
           </div>

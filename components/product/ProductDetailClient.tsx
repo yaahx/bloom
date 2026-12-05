@@ -150,7 +150,7 @@ export default function ProductDetailClient({
       setQuantity((prev) => prev - 1);
   };
 
-  const whatsappInquiryUrl = `https://wa.me/254716836551?text=${encodeURIComponent(
+  const whatsappInquiryUrl = `https://wa.me/254723248077?text=${encodeURIComponent(
     `Hello DENIM HUB! I am interested in ordering "${product.name}" (${formatKES(
       product.price
     )}). Do you have it in stock?`

@@ -110,7 +110,7 @@ export default function CheckoutPage() {
       .join("\n");
 
     const waText = `Hello DENIM HUB! I just placed order #${completedOrder.orderNumber} for a total of ${formatKES(completedOrder.total)}.\n\nCustomer: ${completedOrder.customer.name}\nPhone: ${completedOrder.customer.phone}\nDelivery Address: ${completedOrder.customer.address}${completedOrder.notes ? `\nOrder Notes: ${completedOrder.notes}` : ""}\n\nOrdered Items:\n${waItemsList}\n\nPlease confirm my order and send payment details!`;
-    const waUrl = `https://wa.me/254716836551?text=${encodeURIComponent(waText)}`;
+    const waUrl = `https://wa.me/254723248077?text=${encodeURIComponent(waText)}`;
 
     return (
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 max-w-3xl">

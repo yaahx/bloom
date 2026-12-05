@@ -37,12 +37,12 @@ const sections = [
   {
     title: "6. Your Rights & Contact",
     content:
-      "You may request to update or remove your order contact details at any time by reaching out to us on WhatsApp at +254 716836551 or via our Contact page.",
+      "You may request to update or remove your order contact details at any time by reaching out to us on WhatsApp at +254 723248077 or via our Contact page.",
   },
 ];
 
 export default function PrivacyPage() {
-  const whatsappUrl = `https://wa.me/254716836551?text=${encodeURIComponent(
+  const whatsappUrl = `https://wa.me/254723248077?text=${encodeURIComponent(
     "Hello DENIM HUB! I have a question regarding your Privacy Policy."
   )}`;
 
