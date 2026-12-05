@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, Plus, Search, X } from "lucide-react";
+import { Check, ChevronDown, Plus, Search, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 interface CategorySelectorProps {
@@ -8,6 +8,7 @@ interface CategorySelectorProps {
   value: string;
   onChange: (category: string) => void;
   onCreateCategory: (newCategory: string) => void;
+  onDeleteCategory?: (category: string) => void;
 }
 
 export default function CategorySelector({
@@ -15,6 +16,7 @@ export default function CategorySelector({
   value,
   onChange,
   onCreateCategory,
+  onDeleteCategory,
 }: CategorySelectorProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -134,21 +136,41 @@ export default function CategorySelector({
             {filteredCategories.map((cat) => {
               const isSelected = cat === value;
               return (
-                <button
+                <div
                   key={cat}
-                  type="button"
-                  role="option"
-                  aria-selected={isSelected}
-                  onClick={() => handleSelect(cat)}
-                  className={`w-full flex items-center justify-between px-3 py-2 text-sm text-left transition-colors ${
+                  className={`w-full flex items-center justify-between px-3 py-2 text-sm transition-colors ${
                     isSelected
                       ? "bg-primary/10 text-primary font-medium"
                       : "text-foreground hover:bg-muted/60"
                   }`}
                 >
-                  <span>{cat}</span>
-                  {isSelected && <Check className="h-3.5 w-3.5 text-primary" />}
-                </button>
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    onClick={() => handleSelect(cat)}
+                    className="flex-1 flex items-center justify-between text-left min-w-0"
+                  >
+                    <span className="truncate">{cat}</span>
+                    {isSelected && (
+                      <Check className="h-3.5 w-3.5 text-primary shrink-0 mr-1" />
+                    )}
+                  </button>
+                  {onDeleteCategory && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDeleteCategory(cat);
+                      }}
+                      className="p-1 ml-1 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors shrink-0"
+                      aria-label={`Delete category ${cat}`}
+                      title={`Delete ${cat}`}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
               );
             })}
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchCategories, PRODUCTS_UPDATED_EVENT } from "@/lib/products";
 import {
   Facebook,
   Instagram,
@@ -8,9 +9,29 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 export default function Footer() {
   const pathname = usePathname();
+  const [categories, setCategories] = useState<string[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    const loadCategories = async () => {
+      const dbCats = await fetchCategories();
+      if (!active) return;
+      setCategories(dbCats);
+    };
+    loadCategories();
+    window.addEventListener(PRODUCTS_UPDATED_EVENT, loadCategories);
+    window.addEventListener("storage", loadCategories);
+    return () => {
+      active = false;
+      window.removeEventListener(PRODUCTS_UPDATED_EVENT, loadCategories);
+      window.removeEventListener("storage", loadCategories);
+    };
+  }, []);
+
   if (
     pathname === "/admin" ||
     pathname?.startsWith("/admin/") ||
@@ -27,10 +48,10 @@ export default function Footer() {
       title: "Shop Categories",
       links: [
         { href: "/shop", label: "All Collections" },
-        { href: "/shop?category=Shoes", label: "Footwear & Shoes" },
-        { href: "/shop?category=T-Shirts", label: "T-Shirts & Graphics" },
-        { href: "/shop?category=Hoodies", label: "Hoodies & Fleece" },
-        { href: "/shop?category=Accessories", label: "Bags & Accessories" },
+        ...categories.map((cat) => ({
+          href: `/shop?category=${encodeURIComponent(cat)}`,
+          label: cat,
+        })),
       ],
     },
     {

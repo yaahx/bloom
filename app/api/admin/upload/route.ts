@@ -7,6 +7,7 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
 
 const ALLOWED_IMAGE_TYPES: Record<string, string> = {
   "image/jpeg": "jpg",
+  "image/jpg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
   "image/avif": "avif",
@@ -15,7 +16,7 @@ const ALLOWED_IMAGE_TYPES: Record<string, string> = {
 function matchesImageMagicBytes(bytes: Uint8Array, mimeType: string): boolean {
   if (bytes.length < 12) return false;
 
-  if (mimeType === "image/jpeg") {
+  if (mimeType === "image/jpeg" || mimeType === "image/jpg") {
     return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
   }
 
@@ -41,7 +42,10 @@ function matchesImageMagicBytes(bytes: Uint8Array, mimeType: string): boolean {
   if (mimeType === "image/avif") {
     const ftyp = String.fromCharCode(bytes[4], bytes[5], bytes[6], bytes[7]);
     const brand = String.fromCharCode(bytes[8], bytes[9], bytes[10], bytes[11]);
-    return ftyp === "ftyp" && (brand === "avif" || brand === "avis");
+    return (
+      ftyp === "ftyp" &&
+      (brand === "avif" || brand === "avis" || brand === "mif1" || brand === "msf1")
+    );
   }
 
   return false;
@@ -95,7 +99,8 @@ export async function POST(request: Request) {
     );
   }
 
-  const buffer = new Uint8Array(await file.arrayBuffer());
+  const arrayBuffer = await file.arrayBuffer();
+  const buffer = new Uint8Array(arrayBuffer);
   if (!matchesImageMagicBytes(buffer, file.type)) {
     return NextResponse.json(
       { error: "File content does not match declared image type." },
@@ -107,14 +112,15 @@ export async function POST(request: Request) {
 
   const { error } = await supabaseAdmin.storage
     .from("product-images")
-    .upload(fileName, buffer, {
-      contentType: file.type,
+    .upload(fileName, Buffer.from(arrayBuffer), {
+      contentType: file.type === "image/jpg" ? "image/jpeg" : file.type,
       upsert: false,
     });
 
   if (error) {
+    console.error("Supabase storage upload error:", error);
     return NextResponse.json(
-      { error: "Failed to upload image." },
+      { error: error.message || "Failed to upload image." },
       { status: 500 }
     );
   }

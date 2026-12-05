@@ -3,8 +3,8 @@
 import CategorySelector from "@/components/admin/CategorySelector";
 import { Button } from "@/components/ui/button";
 import {
-  BASE_CATEGORIES,
   createCategoryInDb,
+  deleteCategoryInDb,
   deleteProductInDb,
   fetchCategories,
   fetchProducts,
@@ -14,6 +14,8 @@ import {
 import { formatKES } from "@/lib/utils";
 import { Product } from "@/types/product";
 import {
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   Loader2,
   PackageCheck,
@@ -62,11 +64,15 @@ const processImageFile = (file: File): Promise<string> => {
   });
 };
 
+const ITEMS_PER_PAGE = 10;
+
 export default function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<string[]>(BASE_CATEGORIES);
+  const [categories, setCategories] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [currentPage, setCurrentPage] = useState(1);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
 
   // Edit modal state
@@ -86,13 +92,17 @@ export default function ProductsPage() {
   useEffect(() => {
     let active = true;
     const loadData = async () => {
-      const [prodList, catList] = await Promise.all([
-        fetchProducts(),
-        fetchCategories(),
-      ]);
-      if (!active) return;
-      setProducts(prodList);
-      setCategories(catList);
+      try {
+        const [prodList, catList] = await Promise.all([
+          fetchProducts(),
+          fetchCategories(),
+        ]);
+        if (!active) return;
+        setProducts(prodList);
+        setCategories(catList);
+      } finally {
+        if (active) setIsLoading(false);
+      }
     };
     loadData();
     window.addEventListener(PRODUCTS_UPDATED_EVENT, loadData);
@@ -127,6 +137,20 @@ export default function ProductsPage() {
       return true;
     });
   }, [products, selectedCategory, searchQuery]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, selectedCategory]);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredProducts.length / ITEMS_PER_PAGE)
+  );
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedProducts = useMemo(() => {
+    const start = (safePage - 1) * ITEMS_PER_PAGE;
+    return filteredProducts.slice(start, start + ITEMS_PER_PAGE);
+  }, [filteredProducts, safePage]);
 
   const handleToggleOutOfStock = async (product: Product) => {
     const updated: Product = {
@@ -176,6 +200,15 @@ export default function ProductsPage() {
     setCategories(updated);
     setEditCategory(trimmed);
     await createCategoryInDb(trimmed);
+  };
+
+  const handleDeleteCategory = async (catToDelete: string) => {
+    const updated = categories.filter((c) => c !== catToDelete);
+    setCategories(updated);
+    if (editCategory === catToDelete) {
+      setEditCategory(updated[0] ?? "");
+    }
+    await deleteCategoryInDb(catToDelete);
   };
 
   const handleEditImageAdd = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -299,8 +332,12 @@ export default function ProductsPage() {
           ))}
         </div>
 
-        {/* Empty State */}
-        {filteredProducts.length === 0 ? (
+        {/* Loading / Empty State */}
+        {isLoading ? (
+          <div className="py-16 text-center text-sm text-muted-foreground">
+            Loading Products...
+          </div>
+        ) : filteredProducts.length === 0 ? (
           <div className="py-16 text-center text-sm text-muted-foreground">
             No matching products found.
           </div>
@@ -319,7 +356,7 @@ export default function ProductsPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/70 text-sm">
-                  {filteredProducts.map((product) => {
+                  {paginatedProducts.map((product) => {
                     const isOut = Boolean(product.isSoldOut);
                     const isConfirmingDelete = confirmDeleteId === product.id;
 
@@ -463,7 +500,7 @@ export default function ProductsPage() {
 
             {/* Mobile Products List */}
             <div className="md:hidden divide-y divide-border/70 border border-border rounded-xl overflow-hidden bg-background">
-              {filteredProducts.map((product) => {
+              {paginatedProducts.map((product) => {
                 const isOut = Boolean(product.isSoldOut);
                 const isConfirmingDelete = confirmDeleteId === product.id;
 
@@ -571,6 +608,46 @@ export default function ProductsPage() {
                 );
               })}
             </div>
+
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+                <p className="text-xs text-muted-foreground">
+                  Showing {(safePage - 1) * ITEMS_PER_PAGE + 1}&ndash;
+                  {Math.min(safePage * ITEMS_PER_PAGE, filteredProducts.length)}{" "}
+                  of {filteredProducts.length} products
+                </p>
+                <div className="flex items-center gap-1.5">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                    disabled={safePage <= 1}
+                    className="h-8 px-2.5 rounded-lg text-xs gap-1 shadow-none"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                    <span>Previous</span>
+                  </Button>
+                  <span className="px-2.5 text-xs font-medium text-foreground">
+                    Page {safePage} of {totalPages}
+                  </span>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      setCurrentPage((p) => Math.min(totalPages, p + 1))
+                    }
+                    disabled={safePage >= totalPages}
+                    className="h-8 px-2.5 rounded-lg text-xs gap-1 shadow-none"
+                  >
+                    <span>Next</span>
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              </div>
+            )}
           </>
         )}
       </div>
@@ -679,6 +756,7 @@ export default function ProductsPage() {
                   value={editCategory}
                   onChange={setEditCategory}
                   onCreateCategory={handleCreateCategory}
+                  onDeleteCategory={handleDeleteCategory}
                 />
               </div>
 

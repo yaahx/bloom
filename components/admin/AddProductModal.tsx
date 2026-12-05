@@ -3,12 +3,11 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { createProductInDb } from "@/lib/products";
+import { createProductInDb, fetchCategories } from "@/lib/products";
 import { isValidProductImageUrl } from "@/lib/security";
 import { Product } from "@/types/product";
-import { Image as ImageIcon, PlusCircle, X } from "lucide-react";
-import Image from "next/image";
-import { useState } from "react";
+import { PlusCircle, X } from "lucide-react";
+import { useEffect, useState } from "react";
 
 interface AddProductModalProps {
   isOpen: boolean;
@@ -22,13 +21,29 @@ export default function AddProductModal({
   onProductAdded,
 }: AddProductModalProps) {
   const [name, setName] = useState("");
-  const [category, setCategory] = useState("Shoes");
+  const [categories, setCategories] = useState<string[]>([]);
+  const [category, setCategory] = useState("");
   const [price, setPrice] = useState("");
   const [originalPrice, setOriginalPrice] = useState("");
   const [image, setImage] = useState("");
   const [badge, setBadge] = useState("New");
   const [description, setDescription] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    fetchCategories().then((dbCats) => {
+      if (!active) return;
+      setCategories(dbCats);
+      setCategory((prev) =>
+        prev && dbCats.includes(prev) ? prev : dbCats[0] ?? ""
+      );
+    });
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -147,10 +162,15 @@ export default function AddProductModal({
                 onChange={(e) => setCategory(e.target.value)}
                 className="w-full h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               >
-                <option value="Shoes">Shoes</option>
-                <option value="T-Shirts">T-Shirts</option>
-                <option value="Hoodies">Hoodies</option>
-                <option value="Accessories">Accessories</option>
+                {categories.length === 0 ? (
+                  <option value="">No categories available</option>
+                ) : (
+                  categories.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))
+                )}
               </select>
             </div>
 

@@ -128,16 +128,34 @@ export function deleteStoredProduct(id: number): void {
 
 // ─── Supabase Storage Upload (via authenticated admin API) ──────────────────
 
+function dataUrlToBlob(dataUrl: string): Blob | null {
+  const match = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
+  if (!match) return null;
+  const mimeType = match[1] || "image/jpeg";
+  const base64 = match[2];
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mimeType });
+}
+
 export async function uploadProductImage(dataUrlOrUrl: string): Promise<string> {
   if (!dataUrlOrUrl.startsWith("data:") || !isSupabaseConfigured) {
     return dataUrlOrUrl;
   }
 
   try {
-    const res = await fetch(dataUrlOrUrl);
-    const blob = await res.blob();
+    let blob = dataUrlToBlob(dataUrlOrUrl);
+    if (!blob) {
+      const res = await fetch(dataUrlOrUrl);
+      blob = await res.blob();
+    }
+
     const formData = new FormData();
-    const ext = blob.type.split("/")[1] || "jpg";
+    const rawSubtype = blob.type.split("/")[1] || "jpg";
+    const ext = rawSubtype === "jpeg" ? "jpg" : rawSubtype;
     formData.append("file", blob, `upload.${ext}`);
 
     const uploadRes = await fetch("/api/admin/upload", {
@@ -145,18 +163,20 @@ export async function uploadProductImage(dataUrlOrUrl: string): Promise<string> 
       body: formData,
     });
 
+    const data = await uploadRes.json().catch(() => ({}));
     if (!uploadRes.ok) {
-      throw new Error("Image upload failed.");
+      throw new Error(data?.error || "Could not upload product image.");
     }
 
-    const data = await uploadRes.json();
     if (!data?.url) {
-      throw new Error("Image upload failed.");
+      throw new Error("Could not upload product image.");
     }
 
     return data.url as string;
-  } catch {
-    throw new Error("Could not upload product image.");
+  } catch (err) {
+    throw new Error(
+      err instanceof Error ? err.message : "Could not upload product image."
+    );
   }
 }
 
@@ -334,12 +354,51 @@ export async function fetchCategories(): Promise<string[]> {
     .select("name")
     .order("name", { ascending: true });
 
-  if (error || !data || data.length === 0) {
+  if (error || !data) {
     return getLocalCategories();
   }
 
-  const names = (data as { name: string }[]).map((r) => r.name);
-  return Array.from(new Set([...BASE_CATEGORIES, ...names]));
+  return Array.from(
+    new Set((data as { name: string }[]).map((r) => r.name))
+  );
+}
+
+export async function deleteCategoryInDb(
+  name: string
+): Promise<{ error?: string }> {
+  const trimmed = name.trim();
+  if (!trimmed) return {};
+
+  try {
+    const res = await fetch("/api/admin/categories", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: trimmed }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { error: data?.error || "Failed to delete category." };
+    }
+
+    if (typeof window !== "undefined") {
+      try {
+        const storedCustom: string[] = JSON.parse(
+          localStorage.getItem(CUSTOM_CATEGORIES_KEY) || "[]"
+        );
+        const filtered = storedCustom.filter(
+          (c) => c.toLowerCase() !== trimmed.toLowerCase()
+        );
+        localStorage.setItem(CUSTOM_CATEGORIES_KEY, JSON.stringify(filtered));
+      } catch {
+        // ignore
+      }
+    }
+
+    notifyProductsUpdated();
+    return {};
+  } catch {
+    return { error: "Failed to delete category." };
+  }
 }
 
 export async function createCategoryInDb(

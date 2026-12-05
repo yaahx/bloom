@@ -3,9 +3,9 @@
 import CategorySelector from "@/components/admin/CategorySelector";
 import { Button } from "@/components/ui/button";
 import {
-  BASE_CATEGORIES,
   createCategoryInDb,
   createProductInDb,
+  deleteCategoryInDb,
   fetchCategories,
 } from "@/lib/products";
 import { formatKES } from "@/lib/utils";
@@ -72,12 +72,12 @@ export default function AdminNewProductPage() {
   const [desktopSlideIndex, setDesktopSlideIndex] = useState(0);
 
   // Categories
-  const [categories, setCategories] = useState<string[]>(BASE_CATEGORIES);
+  const [categories, setCategories] = useState<string[]>([]);
 
   // Form state (preserved seamlessly across mobile steps and viewport changes)
   const [selectedImages, setSelectedImages] = useState<string[]>([]);
   const [title, setTitle] = useState("");
-  const [category, setCategory] = useState("Shoes");
+  const [category, setCategory] = useState("");
   const [price, setPrice] = useState("");
   const [originalPrice, setOriginalPrice] = useState("");
   const [description, setDescription] = useState("");
@@ -134,6 +134,15 @@ export default function AdminNewProductPage() {
     setCategories(updated);
     setCategory(trimmed);
     await createCategoryInDb(trimmed);
+  };
+
+  const handleDeleteCategory = async (catToDelete: string) => {
+    const updated = categories.filter((c) => c !== catToDelete);
+    setCategories(updated);
+    if (category === catToDelete) {
+      setCategory(updated[0] ?? "");
+    }
+    await deleteCategoryInDb(catToDelete);
   };
 
   const openFilePicker = () => {
@@ -305,6 +314,7 @@ export default function AdminNewProductPage() {
           value={category}
           onChange={setCategory}
           onCreateCategory={handleCreateCategory}
+          onDeleteCategory={handleDeleteCategory}
         />
       </div>
 

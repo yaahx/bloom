@@ -175,6 +175,21 @@ export async function PATCH(
   });
 }
 
+const STORAGE_PUBLIC_MARKER = "/storage/v1/object/public/product-images/";
+
+function extractProductImageStoragePath(url: string): string | null {
+  if (!url) return null;
+  const idx = url.indexOf(STORAGE_PUBLIC_MARKER);
+  if (idx === -1) return null;
+  const rawPath = url.slice(idx + STORAGE_PUBLIC_MARKER.length).split("?")[0];
+  if (!rawPath) return null;
+  try {
+    return decodeURIComponent(rawPath);
+  } catch {
+    return rawPath;
+  }
+}
+
 export async function DELETE(
   _request: Request,
   context: { params: Promise<{ id: string }> }
@@ -202,12 +217,46 @@ export async function DELETE(
     );
   }
 
+  const { data: existingProduct } = await supabaseAdmin
+    .from("products")
+    .select("image, images")
+    .eq("id", id)
+    .maybeSingle();
+
   const { error } = await supabaseAdmin.from("products").delete().eq("id", id);
   if (error) {
     return NextResponse.json(
       { error: "Failed to delete product." },
       { status: 500 }
     );
+  }
+
+  if (existingProduct) {
+    const urls = new Set<string>();
+    if (typeof existingProduct.image === "string") {
+      urls.add(existingProduct.image);
+    }
+    if (Array.isArray(existingProduct.images)) {
+      for (const img of existingProduct.images) {
+        if (typeof img === "string") urls.add(img);
+      }
+    }
+
+    const pathsToDelete = Array.from(urls)
+      .map(extractProductImageStoragePath)
+      .filter((p): p is string => Boolean(p));
+
+    if (pathsToDelete.length > 0) {
+      const { error: storageError } = await supabaseAdmin.storage
+        .from("product-images")
+        .remove(pathsToDelete);
+      if (storageError) {
+        console.error(
+          "Failed to remove product images from storage:",
+          storageError
+        );
+      }
+    }
   }
 
   return NextResponse.json({ success: true });
