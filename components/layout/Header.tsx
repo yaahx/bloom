@@ -2,7 +2,6 @@
 
 import AdminAuthModal from "@/components/admin/AdminAuthModal";
 import { useCart } from "@/context/CartContext";
-import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { Product } from "@/types/product";
 import {
   LogOut,
@@ -62,71 +61,50 @@ export default function Header() {
     setIsSearchOpen(false);
   }, [pathname]);
 
-  // Check stored admin session (Supabase Auth or local fallback)
+  // Check server-verified admin session
   useEffect(() => {
-    if (supabase && isSupabaseConfigured) {
-      supabase.auth.getSession().then(({ data }) => {
-        if (data.session?.user) {
+    let active = true;
+    fetch("/api/auth/session", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : { authenticated: false }))
+      .then((data) => {
+        if (!active) return;
+        if (data?.authenticated && data?.email) {
           setIsAdminLoggedIn(true);
-          setAdminEmail(data.session.user.email || "Admin");
+          setAdminEmail(data.email);
         } else {
           setIsAdminLoggedIn(false);
           setAdminEmail("");
         }
+      })
+      .catch(() => {
+        if (!active) return;
+        setIsAdminLoggedIn(false);
+        setAdminEmail("");
       });
-
-      const {
-        data: { subscription },
-      } = supabase.auth.onAuthStateChange((_event, session) => {
-        if (session?.user) {
-          setIsAdminLoggedIn(true);
-          setAdminEmail(session.user.email || "Admin");
-        } else {
-          setIsAdminLoggedIn(false);
-          setAdminEmail("");
-        }
-      });
-
-      return () => subscription.unsubscribe();
-    }
-
-    try {
-      const session = localStorage.getItem("bloom_admin_session");
-      if (session) {
-        const parsed = JSON.parse(session);
-        setIsAdminLoggedIn(true);
-        setAdminEmail(parsed.email || "Admin");
-      }
-    } catch {
-      // ignore
-    }
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleAdminLogin = (email: string) => {
     setIsAdminLoggedIn(true);
     setAdminEmail(email);
-    if (!isSupabaseConfigured) {
-      try {
-        localStorage.setItem(
-          "bloom_admin_session",
-          JSON.stringify({ email, timestamp: Date.now() })
-        );
-      } catch {
-        // ignore
-      }
-    }
+    router.refresh();
   };
 
   const handleAdminLogout = async () => {
     setIsAdminLoggedIn(false);
     setAdminEmail("");
-    if (supabase && isSupabaseConfigured) {
-      await supabase.auth.signOut();
-    }
     try {
+      await fetch("/api/auth/logout", { method: "POST" });
       localStorage.removeItem("bloom_admin_session");
     } catch {
       // ignore
+    }
+    if (isAdminSubPage) {
+      router.push("/");
+    } else {
+      router.refresh();
     }
   };
 

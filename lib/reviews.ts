@@ -98,36 +98,33 @@ export async function createReviewInDb(input: {
   rating: number;
   comment: string;
 }): Promise<{ review: Review | null; error?: string }> {
-  if (!supabase || !isSupabaseConfigured) {
-    const localReview: Review = {
-      id: `r-${Date.now()}`,
-      productId: input.productId,
-      author: input.author,
-      rating: input.rating,
-      comment: input.comment,
-      date: new Date().toISOString(),
-    };
-    saveReview(localReview);
-    return { review: localReview };
+  try {
+    const res = await fetch("/api/reviews", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        productId: input.productId,
+        author: input.author,
+        rating: input.rating,
+        comment: input.comment,
+      }),
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.review) {
+      return {
+        review: null,
+        error: data?.error || "Failed to save review.",
+      };
+    }
+
+    const created = data.review as Review;
+    if (!isSupabaseConfigured) {
+      saveReview(created);
+    }
+
+    return { review: created };
+  } catch {
+    return { review: null, error: "Failed to save review." };
   }
-
-  const { data, error } = await supabase
-    .from("reviews")
-    .insert({
-      product_id: input.productId,
-      author: input.author,
-      rating: input.rating,
-      comment: input.comment,
-    })
-    .select()
-    .single();
-
-  if (error || !data) {
-    return {
-      review: null,
-      error: error?.message || "Failed to save review.",
-    };
-  }
-
-  return { review: mapDbReview(data as DbReviewRow) };
 }

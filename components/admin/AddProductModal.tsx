@@ -3,6 +3,8 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { createProductInDb } from "@/lib/products";
+import { isValidProductImageUrl } from "@/lib/security";
 import { Product } from "@/types/product";
 import { Image as ImageIcon, PlusCircle, X } from "lucide-react";
 import Image from "next/image";
@@ -30,7 +32,7 @@ export default function AddProductModal({
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -45,8 +47,14 @@ export default function AddProductModal({
       return;
     }
 
+    const trimmedImg = image.trim();
+    if (trimmedImg && !isValidProductImageUrl(trimmedImg)) {
+      setError("Image URL must be a valid https:// URL.");
+      return;
+    }
+
     const defaultImg =
-      image.trim() ||
+      trimmedImg ||
       (category === "Shoes"
         ? "https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=800&auto=format&fit=crop"
         : category === "T-Shirts"
@@ -55,30 +63,27 @@ export default function AddProductModal({
         ? "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=800&auto=format&fit=crop"
         : "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?q=80&w=800&auto=format&fit=crop");
 
-    const newProduct: Product = {
-      id: Date.now(),
-      name,
-      category,
-      price: numericPrice,
-      originalPrice: originalPrice ? parseFloat(originalPrice) : undefined,
+    const { product: created, error: saveError } = await createProductInDb({
+      name: name.trim(),
+      category: category.trim(),
+      price: Math.round(numericPrice),
+      originalPrice: originalPrice ? Math.round(parseFloat(originalPrice)) : undefined,
       image: defaultImg,
+      images: [defaultImg],
       badge: badge === "None" ? undefined : badge,
-      description: description || `Premium ${category.toLowerCase()} crafted for daily style and ultimate comfort.`,
+      description:
+        description.trim() ||
+        `Premium ${category.toLowerCase()} crafted for daily style and ultimate comfort.`,
       rating: 5.0,
-      reviewsCount: 1,
-    };
+      reviewsCount: 0,
+    });
 
-    // Save to local storage for persistence across client session
-    try {
-      const stored = localStorage.getItem("bloom_custom_products");
-      const list: Product[] = stored ? JSON.parse(stored) : [];
-      list.unshift(newProduct);
-      localStorage.setItem("bloom_custom_products", JSON.stringify(list));
-    } catch {
-      // ignore
+    if (saveError || !created) {
+      setError(saveError || "Could not add product. Please sign in as admin.");
+      return;
     }
 
-    onProductAdded(newProduct);
+    onProductAdded(created);
     onClose();
   };
 

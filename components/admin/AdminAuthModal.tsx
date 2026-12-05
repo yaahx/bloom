@@ -2,7 +2,6 @@
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { Eye, EyeOff, Lock, Mail, ShieldAlert, X } from "lucide-react";
 import { useState } from "react";
 
@@ -36,35 +35,28 @@ export default function AdminAuthModal({
 
     setIsLoading(true);
 
-    if (supabase && isSupabaseConfigured) {
-      const { data, error: authError } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), password }),
       });
 
-      if (authError || !data.user) {
-        setError(authError?.message || "Invalid email or password.");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.authenticated) {
+        setError(data?.error || "Invalid email or password.");
         setIsLoading(false);
         return;
       }
 
       setIsLoading(false);
-      onLoginSuccess(data.user.email || email.trim());
+      setPassword("");
+      onLoginSuccess(data.email || email.trim());
       onClose();
-      return;
-    }
-
-    await new Promise((resolve) => setTimeout(resolve, 400));
-
-    if (password.length < 4) {
-      setError("Invalid password. Please enter a valid password.");
+    } catch {
+      setError("Unable to sign in. Please try again.");
       setIsLoading(false);
-      return;
     }
-
-    setIsLoading(false);
-    onLoginSuccess(email.trim());
-    onClose();
   };
 
   return (

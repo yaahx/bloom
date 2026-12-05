@@ -1,6 +1,7 @@
 import ProductDetailClient from "@/components/product/ProductDetailClient";
 import { fetchProductById, fetchProducts } from "@/lib/products";
 import { fetchReviews } from "@/lib/reviews";
+import { safeJsonLd } from "@/lib/security";
 import { getSiteUrl, SITE_NAME } from "@/lib/seo";
 import type { Metadata } from "next";
 
@@ -191,13 +192,13 @@ export default async function ProductDetailPage({
       {productJsonLd && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(productJsonLd) }}
         />
       )}
       {breadcrumbJsonLd && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
         />
       )}
       <ProductDetailClient

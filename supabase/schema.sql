@@ -16,11 +16,22 @@ alter table public.categories enable row level security;
 drop policy if exists "Categories are viewable by everyone" on public.categories;
 drop policy if exists "Authenticated users can manage categories" on public.categories;
 drop policy if exists "Enable all access for categories" on public.categories;
+drop policy if exists "Admins can manage categories" on public.categories;
 
-create policy "Enable all access for categories"
+create policy "Categories are viewable by everyone"
+  on public.categories for select
+  using (true);
+
+create policy "Admins can manage categories"
   on public.categories for all
-  using (true)
-  with check (true);
+  using (
+    auth.role() = 'service_role'
+    or (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+  )
+  with check (
+    auth.role() = 'service_role'
+    or (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+  );
 
 insert into public.categories (name)
 values ('Shoes'), ('T-Shirts'), ('Hoodies'), ('Accessories')
@@ -48,11 +59,22 @@ alter table public.products enable row level security;
 drop policy if exists "Products are viewable by everyone" on public.products;
 drop policy if exists "Authenticated users can manage products" on public.products;
 drop policy if exists "Enable all access for products" on public.products;
+drop policy if exists "Admins can manage products" on public.products;
 
-create policy "Enable all access for products"
+create policy "Products are viewable by everyone"
+  on public.products for select
+  using (true);
+
+create policy "Admins can manage products"
   on public.products for all
-  using (true)
-  with check (true);
+  using (
+    auth.role() = 'service_role'
+    or (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+  )
+  with check (
+    auth.role() = 'service_role'
+    or (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+  );
 
 -- 3. Reviews table
 create table if not exists public.reviews (
@@ -72,17 +94,23 @@ drop policy if exists "Reviews are viewable by everyone" on public.reviews;
 drop policy if exists "Anyone can post a review" on public.reviews;
 drop policy if exists "Authenticated users can delete reviews" on public.reviews;
 drop policy if exists "Enable all access for reviews" on public.reviews;
+drop policy if exists "Server can manage reviews" on public.reviews;
 
-create policy "Enable all access for reviews"
+create policy "Reviews are viewable by everyone"
+  on public.reviews for select
+  using (true);
+
+create policy "Server can manage reviews"
   on public.reviews for all
-  using (true)
-  with check (true);
+  using (auth.role() = 'service_role')
+  with check (auth.role() = 'service_role');
 
 -- Keep products.rating and products.reviews_count in sync automatically
 create or replace function public.sync_product_review_stats()
 returns trigger
 language plpgsql
 security definer
+set search_path = public
 as $$
 declare
   target_product_id bigint;
@@ -139,11 +167,18 @@ drop policy if exists "Authenticated users can view orders" on public.orders;
 drop policy if exists "Authenticated users can update orders" on public.orders;
 drop policy if exists "Authenticated users can delete orders" on public.orders;
 drop policy if exists "Enable all access for orders" on public.orders;
+drop policy if exists "Admins and server can manage orders" on public.orders;
 
-create policy "Enable all access for orders"
+create policy "Admins and server can manage orders"
   on public.orders for all
-  using (true)
-  with check (true);
+  using (
+    auth.role() = 'service_role'
+    or (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+  )
+  with check (
+    auth.role() = 'service_role'
+    or (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+  );
 
 -- 5. Storage bucket for product images
 insert into storage.buckets (id, name, public)
@@ -155,28 +190,39 @@ drop policy if exists "Authenticated users can upload product images" on storage
 drop policy if exists "Authenticated users can update product images" on storage.objects;
 drop policy if exists "Authenticated users can delete product images" on storage.objects;
 drop policy if exists "Anyone can manage product images" on storage.objects;
+drop policy if exists "Server can manage product images" on storage.objects;
 
 create policy "Product images are publicly accessible"
   on storage.objects for select
   using (bucket_id = 'product-images');
 
-create policy "Anyone can manage product images"
+create policy "Server can manage product images"
   on storage.objects for all
-  using (bucket_id = 'product-images')
-  with check (bucket_id = 'product-images');
+  using (bucket_id = 'product-images' and auth.role() = 'service_role')
+  with check (bucket_id = 'product-images' and auth.role() = 'service_role');
 
--- 6. Permissions on tables and sequences
-grant all on table public.products to anon, authenticated, service_role;
-grant all on table public.categories to anon, authenticated, service_role;
-grant all on table public.reviews to anon, authenticated, service_role;
-grant all on table public.orders to anon, authenticated, service_role;
+-- 6. Permissions on tables and sequences (least privilege)
+revoke all on table public.products from anon, authenticated;
+revoke all on table public.categories from anon, authenticated;
+revoke all on table public.reviews from anon, authenticated;
+revoke all on table public.orders from anon, authenticated;
 
-grant all on all sequences in schema public to anon, authenticated, service_role;
-grant all on all routines in schema public to anon, authenticated, service_role;
+grant select on table public.products to anon, authenticated;
+grant select on table public.categories to anon, authenticated;
+grant select on table public.reviews to anon, authenticated;
 
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
-alter default privileges in schema public grant all on routines to anon, authenticated, service_role;
+grant all on table public.products to service_role;
+grant all on table public.categories to service_role;
+grant all on table public.reviews to service_role;
+grant all on table public.orders to service_role;
+
+grant all on all sequences in schema public to service_role;
+grant all on all routines in schema public to service_role;
+
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;
+alter default privileges in schema public grant all on routines to service_role;
 
 -- 7. Seed initial products
 insert into public.products (id, name, price, original_price, category, badge, rating, reviews_count, is_sold_out, image, images, description)

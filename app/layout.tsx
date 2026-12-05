@@ -2,6 +2,7 @@ import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import WhatsAppWidget from "@/components/layout/WhatsAppWidget";
 import { CartProvider } from "@/context/CartContext";
+import { safeJsonLd } from "@/lib/security";
 import {
   getSiteUrl,
   SITE_DESCRIPTION,
@@ -145,7 +146,7 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(organizationJsonLd),
+            __html: safeJsonLd(organizationJsonLd),
           }}
         />
         <CartProvider>

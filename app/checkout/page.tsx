@@ -34,60 +34,62 @@ export default function CheckoutPage() {
   const [notes, setNotes] = useState("");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [isCompleted, setIsCompleted] = useState(false);
   const [completedOrder, setCompletedOrder] = useState<any>(null);
 
-  // Cart calculations: Free shipping and no tax
+  // Cart calculations: Free shipping and no tax (final totals are verified server-side)
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const total = subtotal;
   const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
 
-    if (!email || !firstName || !lastName || !address || !city) {
-      alert("Please fill in all required shipping address fields.");
+    if (!email.trim() || !phone.trim() || !firstName.trim() || !lastName.trim() || !address.trim() || !city.trim()) {
+      setSubmitError("Please fill in all required contact and shipping address fields.");
       return;
     }
 
     setIsSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 800));
 
-    const orderNumber = `BLM-${Math.floor(100000 + Math.random() * 900000)}`;
-    const shippingAddress = `${address}${apartment ? `, ${apartment}` : ""}, ${city}${postalCode ? `, ${postalCode}` : ""}, ${country}`;
+    const shippingAddress = `${address.trim()}${apartment.trim() ? `, ${apartment.trim()}` : ""}, ${city.trim()}${postalCode.trim() ? `, ${postalCode.trim()}` : ""}, ${country}`;
 
-    // Persist order to Supabase / localStorage
-    const { order } = await createOrderInDb({
-      orderNumber,
-      customerName: `${firstName} ${lastName}`,
-      customerEmail: email,
-      customerPhone: phone,
+    // Persist order via server API (prices & totals are verified and computed server-side)
+    const { order, error } = await createOrderInDb({
+      customerName: `${firstName.trim()} ${lastName.trim()}`,
+      customerEmail: email.trim(),
+      customerPhone: phone.trim(),
       shippingAddress,
-      items: cart,
-      subtotal,
-      shippingFee: 0,
-      total,
-      notes,
+      items: cart.map((item) => ({ id: item.id, quantity: item.quantity })),
+      notes: notes.trim(),
     });
 
+    if (error || !order) {
+      setSubmitError(error || "Could not place order. Please try again.");
+      setIsSubmitting(false);
+      return;
+    }
+
     const orderData = {
-      orderNumber: order?.orderNumber ?? orderNumber,
-      date: new Date().toLocaleDateString("en-US", {
+      orderNumber: order.orderNumber,
+      date: new Date(order.createdAt).toLocaleDateString("en-US", {
         year: "numeric",
         month: "short",
         day: "numeric",
       }),
       customer: {
-        name: `${firstName} ${lastName}`,
-        email,
-        phone,
-        address: shippingAddress,
+        name: order.customerName,
+        email: order.customerEmail,
+        phone: order.customerPhone,
+        address: order.shippingAddress,
       },
-      items: [...cart],
-      subtotal,
-      shippingFee: 0,
-      total,
-      notes,
+      items: order.items,
+      subtotal: order.subtotal,
+      shippingFee: order.shippingFee,
+      total: order.total,
+      notes: order.notes,
     };
 
     setCompletedOrder(orderData);
@@ -393,6 +395,13 @@ export default function CheckoutPage() {
                   <span className="text-primary text-lg font-black">{formatKES(total)}</span>
                 </div>
               </div>
+
+              {/* Error Banner */}
+              {submitError && (
+                <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs font-medium">
+                  {submitError}
+                </div>
+              )}
 
               {/* Submit Button */}
               <Button

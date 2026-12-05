@@ -1,4 +1,4 @@
-import { isSupabaseConfigured, supabase } from "@/lib/supabase";
+import { isSupabaseConfigured } from "@/lib/supabase";
 
 export type OrderStatus =
   | "pending"
@@ -31,137 +31,110 @@ export interface Order {
   createdAt: string;
 }
 
-interface DbOrderRow {
-  id: string;
-  order_number: string;
-  customer_name: string;
-  customer_email: string;
-  customer_phone: string;
-  shipping_address: string;
-  items: OrderItem[];
-  subtotal: number;
-  shipping_fee: number;
-  total: number;
-  notes: string;
-  status: OrderStatus;
-  created_at: string;
-}
-
 const LOCAL_ORDERS_KEY = "bloom_orders";
 
-function mapDbOrder(row: DbOrderRow): Order {
-  return {
-    id: row.id,
-    orderNumber: row.order_number,
-    customerName: row.customer_name,
-    customerEmail: row.customer_email,
-    customerPhone: row.customer_phone,
-    shippingAddress: row.shipping_address,
-    items: Array.isArray(row.items) ? row.items : [],
-    subtotal: row.subtotal,
-    shippingFee: row.shipping_fee,
-    total: row.total,
-    notes: row.notes || "",
-    status: row.status || "pending",
-    createdAt: row.created_at,
-  };
-}
-
 export async function createOrderInDb(input: {
-  orderNumber: string;
   customerName: string;
   customerEmail: string;
   customerPhone: string;
   shippingAddress: string;
-  items: OrderItem[];
-  subtotal: number;
-  shippingFee: number;
-  total: number;
+  items: Array<{ id: number; quantity: number }>;
   notes: string;
 }): Promise<{ order: Order | null; error?: string }> {
-  if (!supabase || !isSupabaseConfigured) {
-    const localOrder: Order = {
-      id: `ord-${Date.now()}`,
-      ...input,
-      status: "pending",
-      createdAt: new Date().toISOString(),
-    };
-    if (typeof window !== "undefined") {
+  try {
+    const res = await fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        customerName: input.customerName,
+        customerEmail: input.customerEmail,
+        customerPhone: input.customerPhone,
+        shippingAddress: input.shippingAddress,
+        items: input.items.map((item) => ({
+          id: item.id,
+          quantity: item.quantity,
+        })),
+        notes: input.notes,
+      }),
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.order) {
+      return {
+        order: null,
+        error: data?.error || "Could not place order.",
+      };
+    }
+
+    const createdOrder = data.order as Order;
+
+    if (!isSupabaseConfigured && typeof window !== "undefined") {
       try {
         const existing: Order[] = JSON.parse(
           localStorage.getItem(LOCAL_ORDERS_KEY) || "[]"
         );
         localStorage.setItem(
           LOCAL_ORDERS_KEY,
-          JSON.stringify([localOrder, ...existing])
+          JSON.stringify([createdOrder, ...existing])
         );
       } catch {
         // ignore
       }
     }
-    return { order: localOrder };
+
+    return { order: createdOrder };
+  } catch {
+    return { order: null, error: "Network error while placing order." };
   }
-
-  const { data, error } = await supabase
-    .from("orders")
-    .insert({
-      order_number: input.orderNumber,
-      customer_name: input.customerName,
-      customer_email: input.customerEmail,
-      customer_phone: input.customerPhone,
-      shipping_address: input.shippingAddress,
-      items: input.items,
-      subtotal: input.subtotal,
-      shipping_fee: input.shippingFee,
-      total: input.total,
-      notes: input.notes,
-      status: "pending",
-    })
-    .select()
-    .single();
-
-  if (error || !data) {
-    return {
-      order: null,
-      error: error?.message || "Could not save order.",
-    };
-  }
-
-  return { order: mapDbOrder(data as DbOrderRow) };
 }
 
 export async function fetchOrders(): Promise<{
   orders: Order[];
   error?: string;
 }> {
-  if (!supabase || !isSupabaseConfigured) {
-    if (typeof window === "undefined") return { orders: [] };
-    try {
-      const stored = localStorage.getItem(LOCAL_ORDERS_KEY);
-      return { orders: stored ? (JSON.parse(stored) as Order[]) : [] };
-    } catch {
-      return { orders: [] };
+  try {
+    const res = await fetch("/api/orders", { cache: "no-store" });
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      return {
+        orders: [],
+        error: data?.error || "Unauthorized",
+      };
     }
+
+    if (!isSupabaseConfigured && typeof window !== "undefined") {
+      try {
+        const stored = localStorage.getItem(LOCAL_ORDERS_KEY);
+        return { orders: stored ? (JSON.parse(stored) as Order[]) : [] };
+      } catch {
+        return { orders: [] };
+      }
+    }
+
+    return { orders: Array.isArray(data?.orders) ? (data.orders as Order[]) : [] };
+  } catch {
+    return { orders: [], error: "Could not load orders." };
   }
-
-  const { data, error } = await supabase
-    .from("orders")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    return { orders: [], error: error.message };
-  }
-
-  return { orders: (data as DbOrderRow[]).map(mapDbOrder) };
 }
 
 export async function updateOrderStatusInDb(
   id: string,
   status: OrderStatus
 ): Promise<{ error?: string }> {
-  if (!supabase || !isSupabaseConfigured) {
-    if (typeof window !== "undefined") {
+  try {
+    const res = await fetch(`/api/orders/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { error: data?.error || "Could not update order status." };
+    }
+
+    if (!isSupabaseConfigured && typeof window !== "undefined") {
       try {
         const existing: Order[] = JSON.parse(
           localStorage.getItem(LOCAL_ORDERS_KEY) || "[]"
@@ -174,14 +147,9 @@ export async function updateOrderStatusInDb(
         // ignore
       }
     }
+
     return {};
+  } catch {
+    return { error: "Network error while updating order." };
   }
-
-  const { error } = await supabase
-    .from("orders")
-    .update({ status })
-    .eq("id", id);
-
-  if (error) return { error: error.message };
-  return {};
 }
