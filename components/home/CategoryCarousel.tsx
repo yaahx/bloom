@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Product } from "@/types/product";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import ProductCard from "./ProductCard";
 
 interface CategoryCarouselProps {
@@ -14,7 +14,7 @@ interface CategoryCarouselProps {
   priority?: boolean;
 }
 
-export default function CategoryCarousel({
+const CategoryCarousel = memo(function CategoryCarousel({
   title,
   categoryKey,
   products,
@@ -127,4 +127,6 @@ export default function CategoryCarousel({
       )}
     </section>
   );
-}
+});
+
+export default CategoryCarousel;

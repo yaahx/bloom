@@ -7,7 +7,7 @@ import { Product } from "@/types/product";
 import { Check, Plus, ShoppingBag, Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { memo, useState } from "react";
 
 interface ProductCardProps {
   product: Product;
@@ -15,26 +15,22 @@ interface ProductCardProps {
   priority?: boolean;
 }
 
-export default function ProductCard({
+const ProductCard = memo(function ProductCard({
   product,
   className,
   priority = false,
 }: ProductCardProps) {
   const [imageError, setImageError] = useState(false);
-  const [isAdding, setIsAdding] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
 
   const { addToCart } = useCart();
   const isSoldOut = Boolean(product.isSoldOut);
 
-  const handleAddToCart = async (e: React.MouseEvent) => {
+  const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
 
     if (isSoldOut) return;
-
-    setIsAdding(true);
-    await new Promise((resolve) => setTimeout(resolve, 250));
 
     addToCart({
       id: product.id,
@@ -44,7 +40,6 @@ export default function ProductCard({
       quantity: 1,
     });
 
-    setIsAdding(false);
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1800);
   };
@@ -59,7 +54,7 @@ export default function ProductCard({
   return (
     <Card
       className={cn(
-        "group relative overflow-hidden bg-card border-border/70 hover:border-primary/40 hover:shadow-md transition-all duration-300 rounded-xl flex flex-col h-full",
+        "group relative overflow-hidden bg-card border-border/70 hover:border-primary/40 hover:shadow-md transition-shadow duration-200 rounded-xl flex flex-col h-full [contain:layout_style_paint]",
         isSoldOut && "opacity-90",
         className
       )}
@@ -69,7 +64,7 @@ export default function ProductCard({
         {/* Sold Out Indication Badge */}
         {isSoldOut && (
           <div className="absolute top-2.5 left-2.5 z-10">
-            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-neutral-900/90 text-white dark:bg-white/95 dark:text-neutral-950 shadow-sm backdrop-blur-xs">
+            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-neutral-900/95 text-white dark:bg-white/95 dark:text-neutral-950 shadow-sm">
               Sold Out
             </span>
           </div>
@@ -80,18 +75,15 @@ export default function ProductCard({
           <button
             type="button"
             onClick={handleAddToCart}
-            disabled={isAdding}
             aria-label={`Add ${product.name} to cart`}
             className={cn(
-              "group/btn absolute top-2.5 right-2.5 z-10 w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 shadow-xs hover:scale-110 active:scale-95",
+              "group/btn absolute top-2.5 right-2.5 z-10 w-9 h-9 rounded-full flex items-center justify-center transition-colors duration-150 shadow-xs active:scale-95",
               justAdded
                 ? "bg-emerald-600 text-white"
-                : "bg-background/90 backdrop-blur-md text-foreground hover:bg-primary hover:text-primary-foreground"
+                : "bg-background/95 text-foreground hover:bg-primary hover:text-primary-foreground"
             )}
           >
-            {isAdding ? (
-              <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-            ) : justAdded ? (
+            {justAdded ? (
               <Check className="h-4 w-4" />
             ) : (
               <>
@@ -117,9 +109,11 @@ export default function ProductCard({
               width={350}
               height={430}
               priority={priority}
+              loading={priority ? "eager" : "lazy"}
+              decoding="async"
               sizes="(max-width: 640px) 190px, (max-width: 1024px) 240px, 280px"
               className={cn(
-                "w-full h-full object-cover transition-transform duration-500 group-hover:scale-105",
+                "w-full h-full object-cover transition-transform duration-300 group-hover:scale-105",
                 isSoldOut && "grayscale-[40%] opacity-80"
               )}
               onError={() => setImageError(true)}
@@ -182,4 +176,6 @@ export default function ProductCard({
       </CardContent>
     </Card>
   );
-}
+});
+
+export default ProductCard;

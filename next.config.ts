@@ -30,6 +30,7 @@ const securityHeaders = [
       "img-src 'self' data: blob: https://images.unsplash.com https://unsplash.com https://*.supabase.co",
       "font-src 'self' https://fonts.gstatic.com data:",
       "connect-src 'self' https://*.supabase.co",
+      "frame-src 'self' https://www.google.com https://maps.google.com",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
