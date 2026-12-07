@@ -6,16 +6,25 @@ import {
   type Order,
   type OrderStatus,
 } from "@/lib/orders";
+import {
+  downloadOrdersPdf,
+  filterOrdersByDateRange,
+  formatLocalDateInputValue,
+} from "@/lib/orders-pdf";
 import { formatKES } from "@/lib/utils";
 import {
   Calendar,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Download,
   Package,
   ShoppingBag,
   User,
+  X,
 } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 // ─── Status config ────────────────────────────────────────────────────────────
 
@@ -346,12 +355,209 @@ function OrderCard({
   );
 }
 
+// ─── Download PDF Modal ───────────────────────────────────────────────────────
+
+function DownloadOrdersModal({
+  open,
+  onClose,
+  orders,
+  filterStatus,
+}: {
+  open: boolean;
+  onClose: () => void;
+  orders: Order[];
+  filterStatus: OrderStatus | "all";
+}) {
+  const today = formatLocalDateInputValue();
+  const [mode, setMode] = useState<"day" | "range">("day");
+  const [singleDate, setSingleDate] = useState(today);
+  const [startDate, setStartDate] = useState(today);
+  const [endDate, setEndDate] = useState(today);
+
+  const effectiveStart = mode === "day" ? singleDate : startDate;
+  const effectiveEnd = mode === "day" ? singleDate : endDate;
+  const isInvalidRange =
+    mode === "range" && Boolean(startDate && endDate && startDate > endDate);
+
+  const matchingOrders = useMemo(() => {
+    if (!effectiveStart || !effectiveEnd || isInvalidRange) return [];
+    return filterOrdersByDateRange(orders, effectiveStart, effectiveEnd);
+  }, [orders, effectiveStart, effectiveEnd, isInvalidRange]);
+
+  if (!open) return null;
+
+  const handleDownload = () => {
+    if (matchingOrders.length === 0 || isInvalidRange) return;
+    downloadOrdersPdf({
+      orders: matchingOrders,
+      startDate: effectiveStart,
+      endDate: effectiveEnd,
+      statusFilter: filterStatus,
+    });
+    onClose();
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="download-orders-title"
+    >
+      <div className="w-full max-w-md rounded-2xl border border-border bg-background p-5 shadow-xl">
+        <div className="flex items-start justify-between gap-3 mb-4">
+          <div>
+            <h2
+              id="download-orders-title"
+              className="text-base font-bold text-foreground"
+            >
+              Download Orders PDF
+            </h2>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              {filterStatus === "all"
+                ? "Includes all order statuses"
+                : `Filtered to ${STATUS_CONFIG[filterStatus].label.toLowerCase()} orders`}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close download dialog"
+            className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Mode toggle */}
+        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-muted mb-4">
+          <button
+            type="button"
+            onClick={() => setMode("day")}
+            className={`h-8 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              mode === "day"
+                ? "bg-background text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            Specific Day
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("range")}
+            className={`h-8 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+              mode === "range"
+                ? "bg-background text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            Date Range
+          </button>
+        </div>
+
+        {/* Date inputs */}
+        {mode === "day" ? (
+          <div className="space-y-1.5 mb-4">
+            <label
+              htmlFor="export-single-date"
+              className="block text-xs font-medium text-foreground"
+            >
+              Select date
+            </label>
+            <input
+              id="export-single-date"
+              type="date"
+              value={singleDate}
+              onChange={(e) => setSingleDate(e.target.value)}
+              className="w-full h-9 rounded-xl border border-border bg-background px-3 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+            />
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-3 mb-4">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="export-start-date"
+                className="block text-xs font-medium text-foreground"
+              >
+                From
+              </label>
+              <input
+                id="export-start-date"
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="w-full h-9 rounded-xl border border-border bg-background px-3 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label
+                htmlFor="export-end-date"
+                className="block text-xs font-medium text-foreground"
+              >
+                To
+              </label>
+              <input
+                id="export-end-date"
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="w-full h-9 rounded-xl border border-border bg-background px-3 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Match preview / validation */}
+        <div className="rounded-xl bg-muted/50 px-3 py-2.5 mb-5 text-xs">
+          {isInvalidRange ? (
+            <span className="text-rose-600 dark:text-rose-400 font-medium">
+              Start date must be on or before end date.
+            </span>
+          ) : matchingOrders.length === 0 ? (
+            <span className="text-muted-foreground">
+              No orders found for the selected {mode === "day" ? "day" : "date range"}.
+            </span>
+          ) : (
+            <span className="text-foreground font-medium">
+              {matchingOrders.length} order
+              {matchingOrders.length !== 1 ? "s" : ""} ready to export
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="h-9 px-3.5 rounded-xl border border-border text-xs font-medium text-foreground hover:bg-muted transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handleDownload}
+            disabled={matchingOrders.length === 0 || isInvalidRange}
+            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Download PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── Main Page ────────────────────────────────────────────────────────────────
+
+const PAGE_SIZE = 10;
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState<OrderStatus | "all">("all");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [downloadOpen, setDownloadOpen] = useState(false);
 
   useEffect(() => {
     fetchOrders().then(({ orders: data }) => {
@@ -366,21 +572,43 @@ export default function OrdersPage() {
     );
   };
 
+  const handleFilterChange = (status: OrderStatus | "all") => {
+    setFilterStatus(status);
+    setCurrentPage(1);
+  };
+
   const filtered =
     filterStatus === "all"
       ? orders
       : orders.filter((o) => o.status === filterStatus);
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * PAGE_SIZE;
+  const paginatedOrders = filtered.slice(startIndex, startIndex + PAGE_SIZE);
+
   return (
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 max-w-3xl">
       {/* Page heading */}
-      <div className="mb-6">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
-          Orders
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          {loading ? "Loading…" : `${orders.length} order${orders.length !== 1 ? "s" : ""} total`}
-        </p>
+      <div className="flex items-start justify-between gap-4 mb-6">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
+            Orders
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            {loading ? "Loading…" : `${orders.length} order${orders.length !== 1 ? "s" : ""} total`}
+          </p>
+        </div>
+        {!loading && orders.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setDownloadOpen(true)}
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-border bg-background text-xs font-semibold text-foreground hover:bg-muted transition-colors shrink-0 cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Download PDF
+          </button>
+        )}
       </div>
 
       {/* Status filter chips */}
@@ -395,7 +623,7 @@ export default function OrdersPage() {
             return (
               <button
                 key={s}
-                onClick={() => setFilterStatus(s)}
+                onClick={() => handleFilterChange(s)}
                 className={`inline-flex items-center gap-1.5 h-7 px-3 rounded-full text-xs font-semibold border transition-all cursor-pointer ${
                   filterStatus === s
                     ? "bg-primary text-primary-foreground border-primary"
@@ -452,17 +680,61 @@ export default function OrdersPage() {
       )}
 
       {/* Orders list */}
-      {!loading && filtered.length > 0 && (
-        <div className="space-y-4">
-          {filtered.map((order) => (
-            <OrderCard
-              key={order.id}
-              order={order}
-              onStatusUpdate={handleStatusUpdate}
-            />
-          ))}
-        </div>
+      {!loading && paginatedOrders.length > 0 && (
+        <>
+          <div className="space-y-4">
+            {paginatedOrders.map((order) => (
+              <OrderCard
+                key={order.id}
+                order={order}
+                onStatusUpdate={handleStatusUpdate}
+              />
+            ))}
+          </div>
+
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between gap-3 mt-6 pt-4 border-t border-border/60">
+              <p className="text-xs text-muted-foreground">
+                Showing {startIndex + 1}–
+                {Math.min(startIndex + PAGE_SIZE, filtered.length)} of{" "}
+                {filtered.length}
+              </p>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  disabled={safePage === 1}
+                  className="inline-flex items-center gap-1 h-8 px-2.5 rounded-xl border border-border bg-background text-xs font-medium text-foreground hover:bg-muted transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                  Prev
+                </button>
+                <span className="px-2 text-xs font-medium text-muted-foreground">
+                  Page {safePage} of {totalPages}
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCurrentPage((p) => Math.min(totalPages, p + 1))
+                  }
+                  disabled={safePage === totalPages}
+                  className="inline-flex items-center gap-1 h-8 px-2.5 rounded-xl border border-border bg-background text-xs font-medium text-foreground hover:bg-muted transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  Next
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
+        </>
       )}
+
+      <DownloadOrdersModal
+        open={downloadOpen}
+        onClose={() => setDownloadOpen(false)}
+        orders={filtered}
+        filterStatus={filterStatus}
+      />
     </div>
   );
 }

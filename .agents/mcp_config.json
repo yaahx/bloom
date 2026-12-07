@@ -1,0 +1,7 @@
+{
+    "mcpServers": {
+        "supabase-production": {
+            "serverUrl": "https://mcp.supabase.com/mcp?project_ref=elainxxotbdqfnskwjmp&read_only=true&features=database%2Cdocs%2Cdebugging"
+        }
+    }
+}
