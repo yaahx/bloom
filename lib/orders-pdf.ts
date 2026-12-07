@@ -90,7 +90,7 @@ export function downloadOrdersPdf(options: {
 
   doc.setFontSize(16);
   doc.setTextColor(20, 20, 20);
-  doc.text("Bloom — Orders Report", 40, 42);
+  doc.text("Denim Hub — Orders Report", 40, 42);
 
   doc.setFontSize(10);
   doc.setTextColor(95, 95, 95);

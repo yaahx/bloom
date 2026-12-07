@@ -412,9 +412,10 @@ export default function OrdersPage() {
             onClick={() => setDownloadOpen(true)}
             aria-label="Download orders PDF"
             title="Download orders PDF"
-            className="inline-flex items-center justify-center h-10 w-10 sm:h-9 sm:w-9 rounded-xl border border-border bg-background text-foreground hover:bg-muted transition-colors shrink-0 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 h-10 w-10 sm:h-9 sm:w-auto sm:px-3.5 rounded-xl border border-border bg-background text-xs font-semibold text-foreground hover:bg-muted transition-colors shrink-0 cursor-pointer"
           >
-            <Download className="h-4 w-4" />
+            <Download className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
+            <span className="hidden sm:inline">Download</span>
           </button>
         )}
       </div>

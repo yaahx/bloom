@@ -9,6 +9,8 @@ interface WhatsAppWidgetProps {
   defaultMessage?: string;
 }
 
+const ADMIN_PATHS = ["/admin", "/orders", "/products"];
+
 export default function WhatsAppWidget({
   phoneNumber = "+254723248077",
   defaultMessage = "Hello DENIM HUB! I am interested in your products and would like to ask a question.",
@@ -17,7 +19,11 @@ export default function WhatsAppWidget({
   const [isOpen, setIsOpen] = useState(false);
   const [hasDismissed, setHasDismissed] = useState(false);
 
-  if (pathname === "/admin" || pathname?.startsWith("/admin/")) {
+  if (
+    ADMIN_PATHS.some(
+      (prefix) => pathname === prefix || pathname?.startsWith(`${prefix}/`)
+    )
+  ) {
     return null;
   }
 

@@ -243,19 +243,12 @@ export default function OrderExportDrawer({
             )}
           </div>
 
-          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="h-11 sm:h-9 px-4 sm:px-3.5 rounded-xl border border-border text-xs font-medium text-foreground hover:bg-muted transition-colors cursor-pointer"
-            >
-              Cancel
-            </button>
+          <div className="flex sm:justify-end">
             <button
               type="button"
               onClick={handleDownload}
               disabled={matchingOrders.length === 0 || isInvalidRange}
-              className="inline-flex items-center justify-center gap-1.5 h-11 sm:h-9 px-4 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 h-11 sm:h-9 px-4 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               <Download className="h-3.5 w-3.5" />
               Download PDF
