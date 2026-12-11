@@ -58,8 +58,16 @@ export default function Footer() {
       title: "Customer Service",
       links: [
         { href: "/contact", label: "Contact Us" },
+        { href: "/shipping", label: "Shipping & Delivery" },
+        { href: "/returns", label: "Returns & Refunds" },
+      ],
+    },
+    {
+      title: "Legal",
+      links: [
         { href: "/terms", label: "Terms & Conditions" },
         { href: "/privacy", label: "Privacy Policy" },
+        { href: "/cookies", label: "Cookie Policy" },
       ],
     },
   ];
@@ -75,7 +83,7 @@ export default function Footer() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Links Grid */}
-        <div className="py-10 sm:py-12 grid grid-cols-2 md:grid-cols-3 gap-8">
+        <div className="py-10 sm:py-12 grid grid-cols-2 md:grid-cols-4 gap-8">
           {/* Brand info */}
           <div className="col-span-2 md:col-span-1 space-y-3">
             <Link

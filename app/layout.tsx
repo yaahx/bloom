@@ -110,8 +110,8 @@ export default function RootLayout({
               "Friday",
               "Saturday",
             ],
-            opens: "10:00",
-            closes: "20:00",
+            opens: "08:00",
+            closes: "19:00",
           },
         ],
         sameAs: [

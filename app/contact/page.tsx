@@ -43,8 +43,8 @@ export default function ContactPage() {
       icon: Mail,
       title: "Email",
       description: "For order inquiries, feedback, and general support.",
-      value: "hello@denimhub.com",
-      href: "mailto:hello@denimhub.com",
+      value: "edwinndungu12@gmail.com",
+      href: "mailto:edwinndungu12@gmail.com",
       external: false,
       iconColor: "text-foreground",
     },
@@ -136,7 +136,7 @@ export default function ContactPage() {
               </p>
             </div>
             <div className="text-sm text-foreground sm:text-right">
-              <p className="font-semibold">Mon – Sat: 10:00 AM – 8:00 PM</p>
+              <p className="font-semibold">Mon – Sat: 8:00 AM – 7:00 PM</p>
               <p className="text-xs text-muted-foreground mt-0.5">
                 Sunday: Closed
               </p>
